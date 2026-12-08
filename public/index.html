@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tugas Kuliah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','ui-sans-serif','system-ui','sans-serif']}}}}</script>
+<style type="text/tailwindcss">
+  :root {
+    --bg-cream: #fdf8f5;
+    --bg-lavender: #f1edff;
+    --bg-mint: #ebf7f3;
+    --accent: #6d5dfc;
+    --accent-hover: #5848e5;
+    --surface: rgba(255, 255, 255, 0.78);
+    --border: rgba(109, 93, 252, 0.14);
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-lavender) 52%, var(--bg-mint) 100%);
+    background-attachment: fixed;
+    color: #1e1b4b;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px -12px rgba(79, 70, 229, 0.08);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px -12px rgba(109, 93, 252, 0.16);
+  }
+
+  .field {
+    @apply w-full rounded-xl border bg-white/85 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition duration-200 focus:bg-white focus:outline-none;
+    border-color: var(--border);
+  }
+  .field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.14);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.97] disabled:opacity-60;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b7eff);
+    @apply text-white shadow-sm;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+    box-shadow: 0 6px 18px -4px rgba(109, 93, 252, 0.45);
+  }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    @apply bg-white/80 text-slate-700 hover:bg-white hover:text-indigo-600;
+  }
+  .btn-danger {
+    @apply bg-rose-500 text-white hover:bg-rose-600;
+  }
+
+  .icon-btn {
+    @apply grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-600 active:scale-90;
+  }
+
+  .tab {
+    @apply relative -mb-px border-b-2 border-transparent px-1 pb-2.5 text-sm text-slate-500 transition-colors duration-200 hover:text-indigo-600;
+  }
+  .tab[aria-selected=true] {
+    border-color: var(--accent);
+    color: var(--accent);
+    @apply font-semibold;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in {
+    animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  dialog {
+    @apply w-[calc(100%-2rem)] max-w-md rounded-2xl border bg-white/95 p-6 text-slate-800 shadow-2xl backdrop-blur-md;
+    border-color: var(--border);
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  dialog[open] { opacity: 1; transform: scale(1) translateY(0); }
+  @starting-style { dialog[open] { opacity: 0; transform: scale(0.96) translateY(8px); } }
+  dialog::backdrop { background: rgba(30, 27, 75, 0.28); backdrop-filter: blur(4px); }
+
+  #toast {
+    @apply pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-3 rounded-full bg-indigo-950/90 px-4 py-2 text-sm text-white opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300;
+  }
+  #toast.show { @apply translate-y-0 opacity-100; }
+</style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+
+  <header class="anim-in flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="bg-gradient-to-r from-indigo-950 via-indigo-700 to-purple-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent">Tugas Kuliah</h1>
+      <p class="mt-1 text-sm text-slate-500">Kelola tugas per mata kuliah dan pantau tenggatnya.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-user" class="btn btn-ghost !px-3" title="Ganti atau salin link ruang"><i data-i="user"></i><span id="user-label">Ruang</span></button>
+      <button id="btn-settings" class="btn btn-ghost"><i data-i="bell"></i><span class="hidden sm:inline">Pengingat</span></button>
+    </div>
+  </header>
+
+  <section class="anim-in mt-8 grid grid-cols-3 gap-3" style="animation-delay:60ms" id="stats"></section>
+
+  <form id="form" class="card anim-in mt-6 rounded-2xl p-5 sm:p-6" style="animation-delay:120ms" autocomplete="off">
+    <h2 id="form-title" class="text-sm font-semibold text-indigo-950">Tugas baru</h2>
+    <div class="mt-4 grid gap-3.5 sm:grid-cols-2">
+      <label class="sm:col-span-2 text-sm"><span class="mb-1.5 block font-medium text-slate-600">Nama tugas</span>
+        <input id="f-title" class="field" required maxlength="120" placeholder="Contoh: Laporan praktikum 3"></label>
+      <label class="text-sm"><span class="mb-1.5 block font-medium text-slate-600">Mata kuliah / materi</span>
+        <input id="f-course" class="field" list="courses" required maxlength="60" placeholder="Contoh: Basis Data">
+        <datalist id="courses"></datalist></label>
+      <label class="text-sm"><span class="mb-1.5 block font-medium text-slate-600">Deadline</span>
+        <input id="f-deadline" type="datetime-local" class="field" required></label>
+      <label class="sm:col-span-2 text-sm"><span class="mb-1.5 block font-medium text-slate-600">Catatan (opsional)</span>
+        <input id="f-notes" class="field" maxlength="300" placeholder="Format, halaman, atau hal yang perlu dibawa"></label>
+    </div>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" id="f-cancel" class="btn btn-ghost hidden">Batal</button>
+      <button id="f-submit" class="btn btn-primary"><i data-i="plus"></i><span>Tambah tugas</span></button>
+    </div>
+  </form>
+
+  <nav class="anim-in mt-8 flex flex-wrap items-end justify-between gap-3 border-b border-indigo-950/10" style="animation-delay:180ms">
+    <div class="flex gap-5" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="active">Semua Aktif</button>
+      <button class="tab" role="tab" data-tab="today">Hari Ini</button>
+      <button class="tab" role="tab" data-tab="week">Minggu Ini</button>
+      <button class="tab" role="tab" data-tab="done">Selesai</button>
+    </div>
+    <select id="f-filter" class="field mb-2 !w-auto !py-1.5" aria-label="Filter mata kuliah"></select>
+  </nav>
+
+  <ul id="list" class="card mt-4 divide-y divide-indigo-950/5 overflow-hidden rounded-2xl"></ul>
+</main>
+
+<dialog id="dlg-user">
+  <h3 class="text-base font-semibold text-indigo-950">Kode Ruang Pribadi</h3>
+  <p class="mt-1 text-sm text-slate-500">Masukkan nama/kode unik agar datamu tidak tercampur dengan orang lain.</p>
+  <form id="u-form" class="mt-4" autocomplete="off">
+    <input id="u-input" class="field" required maxlength="32" placeholder="contoh: gibran">
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+      <button type="button" id="u-copy" class="btn btn-ghost hidden !px-3"><i data-i="link"></i><span>Salin Link</span></button>
+      <div class="ml-auto flex gap-2">
+        <button type="button" id="u-close" class="btn btn-ghost hidden" data-close>Tutup</button>
+        <button type="submit" class="btn btn-primary">Buka Ruang</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-del">
+  <h3 class="text-base font-semibold text-indigo-950">Hapus tugas ini?</h3>
+  <p id="del-name" class="mt-2 text-sm text-slate-500"></p>
+  <div class="mt-6 flex justify-end gap-2">
+    <button class="btn btn-ghost" data-close>Batal</button>
+    <button id="del-ok" class="btn btn-danger">Hapus</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-set">
+  <h3 class="text-base font-semibold text-indigo-950">Pengingat Telegram</h3>
+  <p class="mt-1 text-sm text-slate-500">Bot mengirim pengingat 24 jam dan 3 jam sebelum deadline.</p>
+  <label class="mt-5 block text-sm"><span class="mb-1.5 block font-medium text-slate-600">Telegram chat ID</span>
+    <input id="s-chat" class="field" inputmode="numeric" placeholder="Contoh: 123456789"></label>
+  <div class="mt-5 flex items-center justify-between">
+    <span class="text-sm text-slate-700">Aktifkan pengingat otomatis</span>
+    <button id="s-toggle" role="switch" aria-checked="false" class="relative h-6 w-11 rounded-full bg-slate-200 transition-colors duration-200 aria-checked:bg-indigo-600">
+      <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200"></span></button>
+  </div>
+  <div class="mt-6 flex justify-end gap-2">
+    <button class="btn btn-ghost" data-close>Tutup</button>
+    <button id="s-save" class="btn btn-primary">Simpan pengaturan</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

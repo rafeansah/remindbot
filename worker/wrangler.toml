@@ -1,0 +1,11 @@
+name = "tugas-kuliah-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Isi dengan domain Cloudflare Pages Anda agar hanya frontend itu yang boleh memanggil API.
+ALLOWED_ORIGIN = "*"
+
+# Secret (jangan ditulis di sini), set lewat:
+#   npx wrangler secret put GAS_WEBAPP_URL
+#   npx wrangler secret put API_SECRET
